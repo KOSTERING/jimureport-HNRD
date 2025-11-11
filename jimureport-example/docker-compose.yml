@@ -1,0 +1,40 @@
+version: '2'
+services:
+  jimureport-mysql:
+    build:
+      context: ./db
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+    restart: always
+    container_name: jimureport-mysql
+    image: jimureport-mysql
+    command:
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_general_ci
+      --explicit_defaults_for_timestamp=true
+      --lower_case_table_names=1
+      --max_allowed_packet=128M
+      --bind-address=0.0.0.0
+      --port=3306
+    networks:
+      - app-network
+    ports:
+      - 3307:3306
+
+  jimureport:
+    build:
+      context: .
+    restart: always
+    container_name: jimureport
+    image: jimureport
+    networks:
+      - app-network
+    ports:
+      - 8085:8085
+    depends_on:
+      - jimureport-mysql
+
+networks:
+  app-network:
+    driver: bridge
+
